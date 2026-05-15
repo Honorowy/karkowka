@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.RadioButton;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -58,6 +60,19 @@ public class MainActivity extends AppCompatActivity {
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, lista);
         listView.setAdapter(adapter);
 
+        switch1.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(@NonNull CompoundButton compoundButton, boolean b) {
+                if (b) {
+                    seekBar.setVisibility(View.VISIBLE);
+                    textView.setVisibility(View.VISIBLE);
+                } else {
+                    seekBar.setVisibility(View.GONE);
+                    textView.setVisibility(View.GONE);
+                }
+            }
+        });
+
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
@@ -78,18 +93,13 @@ public class MainActivity extends AppCompatActivity {
                 String autor = editText2.getText().toString();
                 String cenaStr = editText3.getText().toString();
 
-                if (tytul.isEmpty() || autor.isEmpty() || cenaStr.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "Proszę wypełnić wszystkie pola", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
                 String typ = "";
                 if (radioButton1.isChecked()) typ = "papierowa";
                 else if (radioButton2.isChecked()) typ = "audio";
                 else if (radioButton3.isChecked()) typ = "mobi, PDF";
 
-                String info = tytul + ", " + autor + ", cena: " + cenaStr + " zł, typ: " + typ;
-                
+                String info = tytul + ",\n " + autor + ",\n cena: " + cenaStr + " zł,\n typ: " + typ;
+
                 if (switch1.isChecked()) {
                     info += ", promocja: " + seekBar.getProgress() + "%";
                 }
