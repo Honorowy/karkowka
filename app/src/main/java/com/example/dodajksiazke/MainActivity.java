@@ -5,10 +5,12 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -25,6 +27,7 @@ public class MainActivity extends AppCompatActivity {
     private Button button;
     private Switch switch1;
     private SeekBar seekBar;
+    private ListView listView;
     ArrayList<String> lista;
     ArrayAdapter<String> adapter;
 
@@ -38,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         editText1 = findViewById(R.id.editText1);
         editText2 = findViewById(R.id.editText2);
         editText3 = findViewById(R.id.editText3);
@@ -48,8 +52,11 @@ public class MainActivity extends AppCompatActivity {
         seekBar = findViewById(R.id.seekBar);
         button = findViewById(R.id.button);
         textView = findViewById(R.id.textView);
+        listView = findViewById(R.id.listView);
+
         lista = new ArrayList<>();
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, lista);
+        listView.setAdapter(adapter);
 
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -58,19 +65,41 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-
-            }
+            public void onStartTrackingTouch(SeekBar seekBar) {}
 
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-
-            }
+            public void onStopTrackingTouch(SeekBar seekBar) {}
         });
+
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                String tytul = editText1.getText().toString();
+                String autor = editText2.getText().toString();
+                String cenaStr = editText3.getText().toString();
 
+                if (tytul.isEmpty() || autor.isEmpty() || cenaStr.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Proszę wypełnić wszystkie pola", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                String typ = "";
+                if (radioButton1.isChecked()) typ = "papierowa";
+                else if (radioButton2.isChecked()) typ = "audio";
+                else if (radioButton3.isChecked()) typ = "mobi, PDF";
+
+                String info = tytul + ", " + autor + ", cena: " + cenaStr + " zł, typ: " + typ;
+                
+                if (switch1.isChecked()) {
+                    info += ", promocja: " + seekBar.getProgress() + "%";
+                }
+
+                lista.add(info);
+                adapter.notifyDataSetChanged();
+
+                editText1.setText("");
+                editText2.setText("");
+                editText3.setText("");
             }
         });
     }
